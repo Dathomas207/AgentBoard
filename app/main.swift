@@ -404,9 +404,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
         if demo != nil { print("Window ready") }
         buildMenus()
 
-        let page = Bundle.main.resourceURL!.appendingPathComponent("web/index.html")
+        let page = Bundle.main.resourceURL!.appendingPathComponent("web/index.html").absoluteURL
         if demo != nil {
-            var parts = URLComponents(url: page, resolvingAgainstBaseURL: false)!
+            var parts = URLComponents(url: page, resolvingAgainstBaseURL: true)!
             parts.fragment = "demo"
             web.loadFileURL(parts.url!, allowingReadAccessTo: page.deletingLastPathComponent())
             window.orderFrontRegardless()
