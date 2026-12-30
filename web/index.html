@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'">
+<title>Agentboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <div><div id="clock"></div><div id="date" class="dim"></div><div id="next"></div></div>
+  <div id="apps"></div>
+</aside>
+<section id="day">
+  <div class="head"><h2 id="dayname">Today</h2><span id="allday" class="dim one"></span><button id="gear" class="mini">Settings</button></div>
+  <div id="dayline"></div>
+</section>
+<section id="agents">
+  <div class="head"><h2>Agents</h2><span id="tally" class="dim one"></span></div>
+  <div id="cards"></div>
+</section>
+<section id="mail">
+  <div class="head"><h2>Mail from people</h2><span id="bulk" class="dim one"></span></div>
+  <ol id="mails"></ol>
+</section>
+<section id="tasks">
+  <div class="head"><h2>Tasks</h2><button id="plan" hidden>Find times</button></div>
+  <form id="addform">
+    <input id="addtext" type="text" maxlength="200" placeholder="Add a task, e.g. Review plan 45m" aria-label="Add a task" autocomplete="off">
+    <button>Add</button>
+  </form>
+  <ol id="list"></ol>
+  <div id="taskmsg" class="dim" role="status"></div>
+</section>
+<section id="brief">
+  <div class="head"><h2>What to do next</h2><button id="ask" hidden>Brief me</button></div>
+  <ol id="advice"></ol>
+</section>
+<dialog id="settings" aria-labelledby="settitle">
+  <div class="head"><h2 id="settitle">Settings</h2><span id="setmsg" class="dim one" role="status"></span><button id="setclose">Done</button></div>
+  <div id="sets"></div>
+</dialog>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

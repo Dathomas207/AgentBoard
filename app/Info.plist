@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>io.github.dathomas207.agentboard</string>
+	<key>CFBundleName</key><string>Agentboard</string>
+	<key>CFBundleDisplayName</key><string>Agentboard</string>
+	<key>CFBundleExecutable</key><string>Agentboard</string>
+	<key>CFBundleIconFile</key><string>Agentboard</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>0.1.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>LSMinimumSystemVersion</key><string>14.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSCalendarsFullAccessUsageDescription</key><string>Shows your calendars on Agentboard, and adds the tasks you choose to schedule.</string>
+	<key>NSAppleEventsUsageDescription</key><string>Reads who emailed you and the subject line from Mail. Agentboard never reads message text and never sends, moves or deletes mail.</string>
+</dict>
+</plist>

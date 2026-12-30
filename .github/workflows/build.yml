@@ -1,0 +1,25 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the agent feed
+        run: /usr/bin/python3 tests/test_agentfeed.py
+      - name: Build the app
+        run: ./scripts/build.sh
+      - name: Open the app with demo data and take a picture
+        run: |
+          build/Agentboard.app/Contents/MacOS/Agentboard --demo "$PWD/build/demo.png"
+          sips -g pixelWidth -g pixelHeight build/demo.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-screenshot
+          path: build/demo.png
