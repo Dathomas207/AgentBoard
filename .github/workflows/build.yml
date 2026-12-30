@@ -21,7 +21,10 @@ jobs:
       - name: Open the app with demo data and check the screen
         timeout-minutes: 3
         run: |
-          build/Agentboard.app/Contents/MacOS/Agentboard --demo "$PWD/build/demo.png"
+          build/Agentboard.app/Contents/MacOS/Agentboard --demo "$PWD/build/demo.png" &
+          app=$!
+          (sleep 80; kill -0 $app 2>/dev/null && sample $app 2 -mayDie | head -60; kill -9 $app 2>/dev/null) &
+          wait $app
       - uses: actions/upload-artifact@v4
         with:
           name: demo-screenshot
