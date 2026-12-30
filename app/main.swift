@@ -370,13 +370,14 @@ final class BoardWindow: NSWindow {
     override var canBecomeMain: Bool { true }
 }
 
-final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithReply, WKNavigationDelegate, NSWindowDelegate {
+final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessageHandlerWithReply, WKNavigationDelegate, NSWindowDelegate {
     let calendars = Calendars(), mail = Mail(), agents = Agents()
     var window: BoardWindow!
     var web: WKWebView!
     var statusItem: NSStatusItem!
     var badgeTimer: Timer?
     var saved: [String: Any] = [:]
+    var sessions: [[String: Any]] = []
     var claude: (path: String, environment: [String: String])?
     let savedFile = support.appendingPathComponent("board.json")
     let demo = CommandLine.arguments.firstIndex(of: "--demo").map { i in
@@ -477,11 +478,58 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRepl
         statusItem.button?.image = NSImage(systemSymbolName: "rectangle.split.3x1", accessibilityDescription: "Agentboard")
         statusItem.button?.imagePosition = .imageLeading
         let menu = NSMenu()
-        menu.addItem(withTitle: "Show Agentboard", action: #selector(showBoard), keyEquivalent: "")
-        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: "")
-        menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Agentboard", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        menu.delegate = self
         statusItem.menu = menu
+    }
+
+    /// The menu bar menu, rebuilt each time it opens.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        let words = ["needs": "needs you", "error": "stopped by an error", "quiet": "no activity",
+                     "working": "working", "done": "your turn"]
+        for session in sessions.prefix(10) {
+            let status = session["status"] as? String ?? ""
+            let project = session["project"] as? String ?? "Session"
+            let item = menu.addItem(withTitle: "\(project): \(words[status] ?? status)",
+                                    action: #selector(showBoard), keyEquivalent: "")
+            item.state = status == "needs" ? .on : .off
+            item.toolTip = session["detail"] as? String
+        }
+        if sessions.isEmpty { menu.addItem(withTitle: "No agents running", action: nil, keyEquivalent: "") }
+        menu.addItem(.separator())
+        menu.addItem(withTitle: window.isVisible ? "Hide Agentboard" : "Show Agentboard",
+                     action: #selector(toggleBoard), keyEquivalent: "")
+        let screens = NSMenu(), parent = menu.addItem(withTitle: "Show On", action: nil, keyEquivalent: "")
+        let current = (saved["settings"] as? [String: Any])?["screen"] as? String ?? "auto"
+        let choices = [("auto", "Widest Strip"), ("window", "Ordinary Window")]
+            + NSScreen.screens.map { ($0.localizedName, $0.localizedName) }
+        for (value, title) in choices {
+            let item = screens.addItem(withTitle: title, action: #selector(chooseScreen(_:)), keyEquivalent: "")
+            item.representedObject = value
+            item.state = value == current ? .on : .off
+        }
+        parent.submenu = screens
+        menu.addItem(withTitle: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "").state =
+            SMAppService.mainApp.status == .enabled ? .on : .off
+        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",")
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Quit Agentboard", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    }
+
+    @objc func toggleBoard() {
+        if window.isVisible { window.orderOut(nil) } else { showBoard() }
+    }
+
+    @objc func chooseScreen(_ item: NSMenuItem) {
+        guard let value = item.representedObject as? String else { return }
+        push("screen", ["value": value]) // the page owns the settings and asks for the move
+        window.orderFrontRegardless()
+    }
+
+    @objc func toggleLogin() {
+        if SMAppService.mainApp.status == .enabled { try? SMAppService.mainApp.unregister() } else {
+            try? SMAppService.mainApp.register()
+        }
     }
 
     @objc func showBoard() {
@@ -504,7 +552,8 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRepl
 
     /// The menu bar item counts agents that are waiting for an answer.
     func showWaiting(_ data: [String: Any]) {
-        let waiting = (data["sessions"] as? [[String: Any]] ?? []).filter { $0["status"] as? String == "needs" }.count
+        sessions = data["sessions"] as? [[String: Any]] ?? []
+        let waiting = sessions.filter { $0["status"] as? String == "needs" }.count
         statusItem.button?.title = waiting > 0 ? " \(waiting)" : ""
     }
 
@@ -685,5 +734,5 @@ if CommandLine.arguments.contains("--mail") {
 let application = NSApplication.shared
 let delegate = App()
 application.delegate = delegate
-application.setActivationPolicy(.regular)
+application.setActivationPolicy(.accessory) // lives in the menu bar, with no Dock icon
 application.run()

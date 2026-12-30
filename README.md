@@ -14,7 +14,9 @@ An always-on desk display for macOS. It shows what your coding agents are doing,
 
 ## Install
 
-You need macOS 14 or later and Apple's command line tools (`xcode-select --install`).
+**Download:** get `Agentboard.dmg` from [Releases](https://github.com/Dathomas207/AgentBoard/releases), open it and drag Agentboard to Applications. The app isn't notarized by Apple yet, so macOS blocks it the first time. Open it once, then go to System Settings > Privacy & Security and click **Open Anyway**.
+
+**Or build it yourself**, which avoids that step. You need macOS 14 or later and Apple's command line tools (`xcode-select --install`).
 
 ```sh
 git clone https://github.com/Dathomas207/AgentBoard.git
@@ -22,7 +24,11 @@ cd AgentBoard
 ./install.sh
 ```
 
-This builds the app on your Mac, puts it in Applications and opens it. Then:
+This builds the app, puts it in Applications and opens it.
+
+Agentboard lives in the menu bar. Click its icon to see your agents, hide or show the board, pick the screen, open it at login, or quit.
+
+## Connect things
 
 1. Click **Connect** under Agents. Restart any agent sessions that are already open. In Codex, also run `/hooks` and approve the new hooks.
 2. Open **Settings** and click **Connect** under Calendars and Mail. macOS asks for permission for each.

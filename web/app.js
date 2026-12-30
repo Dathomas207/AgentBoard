@@ -409,6 +409,7 @@ window.receive = (kind, data) => {
   else if (kind === "mail") onMail(data);
   else if (kind === "agents") { if (data.error) feedError = data.error; else { feed = data; feedError = ""; } drawAgents(); }
   else if (kind === "settings") openSettings();
+  else if (kind === "screen") put({ screen: String(data.value) }).then(() => call("place"));
 };
 (async () => {
   const file = await call("load"), saved = file.settings || {};

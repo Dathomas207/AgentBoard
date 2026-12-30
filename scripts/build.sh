@@ -4,7 +4,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 app=build/Agentboard.app
 rm -rf build && mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" build/icon.iconset
-xcrun swiftc -swift-version 5 -O -target "$(uname -m)-apple-macos14.0" app/main.swift -o "$app/Contents/MacOS/Agentboard"
+# UNIVERSAL=1 builds for Apple silicon and Intel.
+archs=$(uname -m); [ -z "${UNIVERSAL:-}" ] || archs="arm64 x86_64"
+parts=()
+for arch in $archs; do
+  xcrun swiftc -swift-version 5 -O -target "$arch-apple-macos14.0" app/main.swift -o "build/Agentboard-$arch"
+  parts+=("build/Agentboard-$arch")
+done
+lipo -create "${parts[@]}" -output "$app/Contents/MacOS/Agentboard"
+rm "${parts[@]}"
 cp app/Info.plist "$app/Contents/Info.plist"
 cp app/agentfeed.py "$app/Contents/Resources/"
 cp -R web "$app/Contents/Resources/web"
