@@ -385,6 +385,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if demo != nil { print("Launched") }
         if let data = try? Data(contentsOf: savedFile),
            let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             saved = object
@@ -400,6 +401,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
         window.backgroundColor = web.underPageBackgroundColor
         window.contentView = web
         window.delegate = self
+        if demo != nil { print("Window ready") }
         buildMenus()
 
         let page = Bundle.main.resourceURL!.appendingPathComponent("web/index.html")
@@ -408,7 +410,6 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
             parts.fragment = "demo"
             web.loadFileURL(parts.url!, allowingReadAccessTo: page.deletingLastPathComponent())
             window.orderFrontRegardless()
-            setvbuf(stdout, nil, _IONBF, 0)
             DispatchQueue.main.asyncAfter(deadline: .now() + 60) {
                 print("The page did not load")
                 exit(1)
@@ -753,6 +754,11 @@ if CommandLine.arguments.contains("--mail") {
     printMail()
     exit(0)
 }
+// By default macOS hides errors raised while an app starts and leaves it running with no
+// window. Stopping with a crash report is easier to notice and to fix.
+UserDefaults.standard.register(defaults: ["NSApplicationCrashOnExceptions": true])
+setvbuf(stdout, nil, _IONBF, 0)
+NSSetUncaughtExceptionHandler { print("Stopped: \($0.name.rawValue): \($0.reason ?? "")\n\($0.callStackSymbols.prefix(14).joined(separator: "\n"))") }
 let application = NSApplication.shared
 let delegate = App()
 application.delegate = delegate
