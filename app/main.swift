@@ -408,6 +408,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
             parts.fragment = "demo"
             web.loadFileURL(parts.url!, allowingReadAccessTo: page.deletingLastPathComponent())
             window.orderFrontRegardless()
+            setvbuf(stdout, nil, _IONBF, 0)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 60) {
+                print("The page did not load")
+                exit(1)
+            }
             return
         }
         web.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
@@ -559,16 +564,33 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard let demo = demo else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            webView.takeSnapshot(with: nil) { image, error in
-                guard let tiff = image?.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff),
-                      let png = bitmap.representation(using: .png, properties: [:]) else {
-                    print("Snapshot failed: \(error?.localizedDescription ?? "no image")")
-                    exit(1)
+        print("Page loaded")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.checkDemo(demo) }
+    }
+
+    /// --demo: checks that the screen drew the demo data, saves a picture and quits.
+    func checkDemo(_ path: String) {
+        let probe = "document.querySelectorAll('.card').length + ' agents, ' + document.querySelectorAll('.ev').length"
+            + " + ' events, ' + document.querySelectorAll('#mails li').length + ' emails, '"
+            + " + document.querySelectorAll('#list li').length + ' tasks'"
+        web.evaluateJavaScript(probe) { value, error in
+            let drawn = value as? String ?? "nothing: \(error?.localizedDescription ?? "no answer")"
+            print("Drew \(drawn)")
+            let good = drawn == "4 agents, 6 events, 4 emails, 4 tasks"
+            let options = WKSnapshotConfiguration()
+            options.afterScreenUpdates = false
+            self.web.takeSnapshot(with: options) { image, _ in
+                if let tiff = image?.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff),
+                   let png = bitmap.representation(using: .png, properties: [:]) {
+                    try? png.write(to: URL(fileURLWithPath: path))
+                    print("Wrote \(path), \(bitmap.pixelsWide) x \(bitmap.pixelsHigh)")
                 }
-                try? png.write(to: URL(fileURLWithPath: demo))
-                print("Wrote \(demo), \(bitmap.pixelsWide) x \(bitmap.pixelsHigh)")
-                exit(0)
+                exit(good ? 0 : 1)
+            }
+            // A Mac with no screen may never answer the picture request.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+                print("No picture: the screen did not answer")
+                exit(good ? 0 : 1)
             }
         }
     }
