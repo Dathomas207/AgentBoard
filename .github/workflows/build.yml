@@ -40,6 +40,41 @@ jobs:
           ./uninstall.sh
           sleep 4
           ! pgrep -f Agentboard.app/Contents/MacOS/Agentboard && echo "Uninstall works"
+      - name: Build the disk image, drag the app out of it and check that it runs
+        timeout-minutes: 8
+        run: |
+          ./scripts/dmg.sh
+          hdiutil verify -quiet build/Agentboard.dmg
+          lipo -archs build/Agentboard.app/Contents/MacOS/Agentboard
+          open build/Agentboard.dmg
+          sleep 15
+          ls -la /Volumes/Agentboard
+          screencapture -x build/window.png || true
+          # Opened from the disk image, it asks to be moved and starts nothing.
+          /Volumes/Agentboard/Agentboard.app/Contents/MacOS/Agentboard > build/early.txt &
+          early=$!
+          sleep 6
+          grep "Not in Applications" build/early.txt
+          kill $early
+          # Dragging in Finder is a copy.
+          osascript -e 'tell application "Finder" to duplicate item "Agentboard.app" of disk "Agentboard" to (POSIX file "/Applications" as alias)' >/dev/null \
+            || cp -R /Volumes/Agentboard/Agentboard.app /Applications/
+          hdiutil detach /Volumes/Agentboard
+          codesign --verify --strict /Applications/Agentboard.app
+          rm -f "$HOME/Library/Application Support/Agentboard/state.json"
+          open /Applications/Agentboard.app
+          sleep 12
+          pgrep -lf /Applications/Agentboard.app/Contents/MacOS/Agentboard
+          test -s "$HOME/Library/Application Support/Agentboard/state.json" && echo "Dragged app works"
+      - name: Print a small picture of the disk image window
+        if: always()
+        run: |
+          sips -Z 1000 -s format jpeg -s formatOptions 55 build/window.png --out build/window.jpg >/dev/null
+          echo "PICTURE $(base64 -i build/window.jpg | tr -d '\n') END"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Agentboard
+          path: build/Agentboard.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: demo-screenshot

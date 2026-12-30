@@ -11,13 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: /usr/bin/python3 tests/test_agentfeed.py
-      - run: UNIVERSAL=1 ./scripts/build.sh
-      - name: Make the disk image
-        run: |
-          mkdir build/dmg
-          cp -R build/Agentboard.app build/dmg/
-          ln -s /Applications build/dmg/Applications
-          hdiutil create -volname Agentboard -srcfolder build/dmg -ov -format UDZO build/Agentboard.dmg
+      - run: ./scripts/dmg.sh
       - name: Attach it to the release
         env:
           GH_TOKEN: ${{ github.token }}

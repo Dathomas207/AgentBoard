@@ -14,17 +14,13 @@ An always-on desk display for macOS. It shows what your coding agents are doing,
 
 ## Install
 
-**Download:** get `Agentboard.dmg` from [Releases](https://github.com/Dathomas207/AgentBoard/releases), open it and drag Agentboard to Applications. The app isn't notarized by Apple yet, so macOS blocks it the first time. Open it once, then go to System Settings > Privacy & Security and click **Open Anyway**.
+1. **[Download Agentboard.dmg](https://github.com/Dathomas207/AgentBoard/releases/latest/download/Agentboard.dmg)** and open it.
+2. Drag Agentboard onto the Applications folder.
+3. Open Agentboard from Applications. The app isn't notarized by Apple yet, so macOS blocks it the first time. Go to System Settings > Privacy & Security, click **Open Anyway**, and open it again.
 
-**Or build it yourself**, which avoids that step. You need macOS 14 or later and Apple's command line tools (`xcode-select --install`).
+It needs macOS 14 or later, on Apple silicon or Intel. Watching agents also needs Apple's command line tools (`xcode-select --install`), which most people running coding agents already have.
 
-```sh
-git clone https://github.com/Dathomas207/AgentBoard.git
-cd AgentBoard
-./install.sh
-```
-
-This builds the app, puts it in Applications and opens it.
+To update, quit Agentboard, then download it again and drag it over the old one.
 
 Agentboard lives in the menu bar. Click its icon to see your agents, hide or show the board, pick the screen, open it at login, or quit.
 
@@ -34,9 +30,21 @@ Agentboard lives in the menu bar. Click its icon to see your agents, hide or sho
 2. Open **Settings** and click **Connect** under Calendars and Mail. macOS asks for permission for each.
 3. To add an account, use **Add an account** in Settings. Turn on Mail and Calendars for it.
 
-To update, run `git pull && ./install.sh`. macOS may ask for calendar and mail access again after an update, because the app is rebuilt.
+macOS may ask for calendar and mail access again after an update.
 
-To remove it, run `./uninstall.sh`.
+To remove it, click **Disconnect** under Agents in Settings, quit Agentboard and drag it to the Trash.
+
+## Build it yourself
+
+This avoids the **Open Anyway** step. You need Apple's command line tools (`xcode-select --install`).
+
+```sh
+git clone https://github.com/Dathomas207/AgentBoard.git
+cd AgentBoard
+./install.sh
+```
+
+This builds the app, puts it in Applications and opens it. To update, run `git pull && ./install.sh`. To remove it, run `./uninstall.sh`. To make the disk image, run `./scripts/dmg.sh`.
 
 ## Privacy
 
@@ -63,6 +71,7 @@ Tasks and settings are saved in `~/Library/Application Support/Agentboard`.
 | `app/agentfeed.py` | Agent hooks and the local feed (standard library only) |
 | `web/` | The screen: plain HTML, CSS and JavaScript, no dependencies |
 | `scripts/build.sh` | Builds `build/Agentboard.app` |
+| `scripts/dmg.sh` | Builds `build/Agentboard.dmg` |
 
 Work on the screen without building: run `python3 -m http.server -d web` and open `http://localhost:8000/#demo`.
 

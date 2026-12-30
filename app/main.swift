@@ -386,6 +386,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if demo != nil { print("Launched") }
+        if demo == nil && runningFromDiskImage() { return }
         if let data = try? Data(contentsOf: savedFile),
            let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             saved = object
@@ -424,6 +425,22 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
         calendars.changed = { [weak self] in self?.push("calendar", $0) }
         mail.changed = { [weak self] in self?.push("mail", $0) }
         agents.changed = { [weak self] in self?.push("agents", $0) }
+    }
+
+    /// The agent hooks point at files inside the app, so it has to sit somewhere permanent.
+    /// macOS runs a downloaded app from an "AppTranslocation" folder until it is moved.
+    func runningFromDiskImage() -> Bool {
+        let path = Bundle.main.bundlePath
+        guard path.hasPrefix("/Volumes/") || path.contains("/AppTranslocation/") else { return false }
+        print("Not in Applications")
+        let alert = NSAlert()
+        alert.messageText = "Move Agentboard to Applications first"
+        alert.informativeText = "Drag the Agentboard icon onto the Applications folder, then open it from there."
+        alert.addButton(withTitle: "OK")
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
+        NSApp.terminate(nil)
+        return true
     }
 
     func applicationWillTerminate(_ notification: Notification) { agents.stop() }
