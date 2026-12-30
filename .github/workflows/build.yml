@@ -25,6 +25,21 @@ jobs:
           app=$!
           (sleep 80; kill -0 $app 2>/dev/null && sample $app 2 -mayDie | head -60; kill -9 $app 2>/dev/null) &
           wait $app
+      - name: Install it the way the README says and check that it runs
+        timeout-minutes: 5
+        run: |
+          ./install.sh
+          sleep 12
+          pgrep -lf Agentboard.app/Contents/MacOS/Agentboard
+          state="$HOME/Library/Application Support/Agentboard/state.json"
+          test -s "$state" && echo "Agent feed is running"
+          test -s "$HOME/Library/Application Support/Agentboard/today.json"
+          ./install.sh
+          sleep 8
+          pgrep -f Agentboard.app/Contents/MacOS/Agentboard >/dev/null && echo "Reinstall works"
+          ./uninstall.sh
+          sleep 4
+          ! pgrep -f Agentboard.app/Contents/MacOS/Agentboard && echo "Uninstall works"
       - uses: actions/upload-artifact@v4
         with:
           name: demo-screenshot

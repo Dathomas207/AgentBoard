@@ -1,7 +1,7 @@
 name: Release
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 permissions:
   contents: write
 jobs:
@@ -18,7 +18,8 @@ jobs:
           cp -R build/Agentboard.app build/dmg/
           ln -s /Applications build/dmg/Applications
           hdiutil create -volname Agentboard -srcfolder build/dmg -ov -format UDZO build/Agentboard.dmg
-      - name: Publish
+      - name: Attach it to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/Agentboard.dmg --title "Agentboard $GITHUB_REF_NAME" --prerelease --notes "Early version. See the README for how to install and connect things."
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" build/Agentboard.dmg --clobber
